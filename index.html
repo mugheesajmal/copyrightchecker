@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Copyright Checker + Safe Planner</title>
+<meta name="description" content="Paste a YouTube link, answer 6 easy questions, and get a Low / Medium / High copyright risk result with a safe reuse plan, permission email and credit text. Free, no sign-up.">
+<style>
+:root{
+  --bg:#e9eef6; --card:#ffffff; --card2:#f4f7fc; --ink:#101c30; --muted:#52637a;
+  --line:#d7e0ee; --brand:#4338ca; --brand2:#6d28d9; --red:#e02424; --redbg:#fdecec;
+  --green:#047857; --greenbg:#e2f5ec; --amber:#b45309; --amberbg:#fdf0dc;
+  --input:#ffffff; --shadow:0 10px 30px rgba(16,28,48,.10);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0a1120; --card:#121d31; --card2:#0e1829; --ink:#eaf0fa; --muted:#a7b6cc;
+    --line:#263650; --brand:#818cf8; --brand2:#a78bfa; --red:#f87171; --redbg:#3a1719;
+    --green:#34d399; --greenbg:#0d2b21; --amber:#fbbf24; --amberbg:#33250c;
+    --input:#0e1829; --shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{overflow-x:clip}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  line-height:1.55; overflow-x:clip;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;cursor:pointer}
+a{color:var(--brand)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 56px}
+
+/* ---------- Hero ---------- */
+.hero{
+  background:linear-gradient(135deg,#131a3a 0%,#2b1a5e 55%,#4c1d95 100%);
+  color:#fff; padding:34px 16px 30px; margin-bottom:22px;
+}
+.hero-in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.hero h1{font-size:clamp(28px,5.4vw,46px);line-height:1.12;margin:0 0 10px;letter-spacing:-.5px}
+.hero h1 .hl{color:#fda4af}
+.hero p{margin:0;color:#dbe2f5;font-size:clamp(15px,2.4vw,18px);max-width:640px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.badge{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);color:#fff;
+  padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.hero-card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);
+  border-radius:16px;padding:16px 18px}
+.hero-card h2{margin:0 0 8px;font-size:16px}
+.hero-card ol{margin:0;padding-left:20px;color:#e6ebfa;font-size:14.5px}
+.hero-card li{margin:4px 0}
+@media(min-width:900px){
+  .hero-in{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center}
+}
+
+/* ---------- Cards & sections ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;
+  box-shadow:var(--shadow);padding:20px;margin-bottom:20px}
+@media(min-width:900px){.card{padding:28px}}
+.step-tag{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:13px;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--brand);margin-bottom:6px}
+.step-num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;
+  border-radius:50%;background:var(--brand);color:#fff;font-size:14px;flex:none}
+@media(prefers-color-scheme:dark){.step-num{color:#0a1120}}
+h2.sec{font-size:clamp(20px,3.6vw,27px);margin:0 0 6px;letter-spacing:-.3px}
+.sub{color:var(--muted);margin:0 0 16px;font-size:15px}
+
+/* ---------- Inputs ---------- */
+label.f{display:block;font-weight:700;font-size:14.5px;margin:14px 0 6px}
+label.f .opt{color:var(--muted);font-weight:500}
+input[type=text],input[type=url],textarea{
+  width:100%;background:var(--input);border:1.5px solid var(--line);border-radius:12px;
+  padding:13px 14px;font-size:16px;min-height:48px;outline:none;overflow-wrap:anywhere}
+input:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(99,102,241,.25)}
+textarea{resize:vertical;min-height:120px;line-height:1.5}
+.link-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@media(min-width:640px){.link-row{grid-template-columns:minmax(0,1fr) auto}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;
+  padding:12px 20px;font-weight:800;font-size:15.5px;text-decoration:none;min-height:48px}
+.btn-brand{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff}
+@media(prefers-color-scheme:dark){.btn-brand{color:#0a1120}}
+.btn-ghost{background:var(--card2);color:var(--ink);border:1.5px solid var(--line)}
+.btn-red{background:var(--red);color:#fff;width:100%;font-size:17px;padding:15px 20px;border-radius:14px}
+@media(prefers-color-scheme:dark){.btn-red{color:#1a0505}}
+.btn:active{transform:scale(.985)}
+.btn[disabled]{opacity:.65;cursor:wait}
+.hint{font-size:13.5px;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere}
+.error{display:none;background:var(--redbg);border:1.5px solid var(--red);color:var(--ink);
+  border-radius:12px;padding:13px 15px;margin-top:14px;font-size:14.5px;overflow-wrap:anywhere}
+.error.show{display:block}
+.okmsg{display:none;background:var(--greenbg);border:1.5px solid var(--green);
+  border-radius:12px;padding:11px 14px;margin-top:12px;font-size:14.5px;font-weight:600}
+.okmsg.show{display:block}
+
+/* ---------- Video preview ---------- */
+.preview{display:none;margin-top:18px;border:1.5px solid var(--line);border-radius:16px;
+  overflow:hidden;background:var(--card2)}
+.preview.show{display:grid;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.preview.show{grid-template-columns:minmax(0,340px) minmax(0,1fr)}}
+.preview img{width:100%;height:100%;min-height:180px;object-fit:cover;display:block;background:#000}
+.preview-body{padding:16px 18px;min-width:0}
+.preview-body h3{margin:0 0 8px;font-size:17px;overflow-wrap:anywhere}
+.kv{font-size:14px;color:var(--muted);margin:3px 0;overflow-wrap:anywhere}
+.kv b{color:var(--ink)}
+.preview .btn{margin-top:12px;min-height:44px;padding:10px 16px;font-size:14.5px}
+
+.guide{margin-top:18px;background:var(--card2);border:1.5px dashed var(--line);
+  border-radius:14px;padding:15px 17px}
+.guide h3{margin:0 0 8px;font-size:15.5px}
+.guide ol{margin:0;padding-left:20px;font-size:14.5px;color:var(--muted)}
+.guide li{margin:5px 0}
+.guide b{color:var(--ink)}
+.lic-good{color:var(--green);font-weight:800}
+.lic-bad{color:var(--red);font-weight:800}
+
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:0 18px}
+@media(min-width:700px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+/* ---------- Questions ---------- */
+.q{padding:16px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.q h3{margin:0 0 4px;font-size:16.5px}
+.q .why{margin:0 0 11px;color:var(--muted);font-size:13.5px}
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{background:var(--card2);border:1.5px solid var(--line);border-radius:999px;
+  padding:10px 16px;font-size:14.5px;font-weight:600;min-height:44px;text-align:left}
+.chip.sel{background:var(--brand);border-color:var(--brand);color:#fff}
+@media(prefers-color-scheme:dark){.chip.sel{color:#0a1120}}
+.q.missing h3{color:var(--red)}
+.progress{height:9px;background:var(--card2);border:1px solid var(--line);
+  border-radius:99px;overflow:hidden;margin:6px 0 4px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--brand2));
+  border-radius:99px;transition:width .35s ease}
+.progress-label{font-size:13.5px;color:var(--muted);font-weight:600;margin-bottom:14px}
+
+/* ---------- Result ---------- */
+#result{display:none}
+#result.show{display:block}
+.risk-head{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:center}
+@media(min-width:700px){.risk-head{grid-template-columns:auto minmax(0,1fr)}}
+.risk-badge{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
+  width:132px;height:132px;border-radius:50%;text-align:center;padding:10px;margin:0 auto}
+.risk-badge .lvl{font-size:27px;font-weight:900;line-height:1.05}
+.risk-badge .cap{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.risk-low{background:var(--greenbg);color:var(--green);border:3px solid var(--green)}
+.risk-medium{background:var(--amberbg);color:var(--amber);border:3px solid var(--amber)}
+.risk-high{background:var(--redbg);color:var(--red);border:3px solid var(--red)}
+#riskTitle{font-size:clamp(20px,3.6vw,26px);margin:0 0 6px}
+#riskSummary{margin:0;color:var(--muted);font-size:15.5px}
+.meter{height:16px;border-radius:99px;background:linear-gradient(90deg,#10b981 0 33%,#f59e0b 33% 66%,#ef4444 66% 100%);
+  position:relative;margin:22px 4px 6px}
+.meter i{position:absolute;top:50%;width:26px;height:26px;border-radius:50%;background:#fff;
+  border:4px solid var(--ink);transform:translate(-50%,-50%);transition:left .8s ease;left:2%}
+.meter-labels{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--muted);margin:0 2px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:20px}
+@media(min-width:860px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.panel{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0}
+.panel h3{margin:0 0 10px;font-size:16px}
+.panel ul,.panel ol{margin:0;padding-left:20px;font-size:14.5px}
+.panel li{margin:7px 0;overflow-wrap:anywhere}
+.donot{display:none;background:var(--redbg);border:2px solid var(--red);border-radius:14px;
+  padding:15px 17px;margin-top:18px;font-size:15.5px}
+.donot.show{display:block}
+.donot b{color:var(--red)}
+
+/* ---------- Generators / sources / checklist ---------- */
+.gen-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media(min-width:960px){.gen-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.gen-grid .card{margin-bottom:0}
+.src-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:640px){.src-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1024px){.src-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.src{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.src h3{margin:0 0 5px;font-size:16px}
+.src p{margin:0 0 12px;color:var(--muted);font-size:14px}
+.src a{display:inline-flex;align-items:center;min-height:44px;font-weight:800;text-decoration:none;padding:6px 0}
+.check-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:4px 26px}
+@media(min-width:860px){.check-list{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.check-list li{display:flex;gap:11px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px;min-width:0}
+.check-list svg{flex:none;margin-top:2px}
+.myth{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:860px){.myth{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.myth .panel p{margin:0;font-size:14.5px;color:var(--muted)}
+.myth .panel p b{color:var(--ink)}
+.disclaimer{font-size:13.5px;color:var(--muted);border:1.5px dashed var(--line);
+  border-radius:14px;padding:15px 17px;background:var(--card2)}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.4);
+  border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){
+  .spin{animation:none}.meter i,.progress i{transition:none}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <div>
+      <h1>Check before you reuse.<br><span class="hl">Protect your channel.</span></h1>
+      <p>Paste a YouTube link, answer 6 easy questions, and get a clear Low / Medium / High copyright risk result with a safe plan — before you upload anything.</p>
+      <div class="badges">
+        <span class="badge">Free</span>
+        <span class="badge">No sign-up</span>
+        <span class="badge">No watermark</span>
+        <span class="badge">Works on mobile &amp; laptop</span>
+      </div>
+    </div>
+    <div class="hero-card">
+      <h2>How it works</h2>
+      <ol>
+        <li>Paste the video link and check its license.</li>
+        <li>Answer 6 simple questions about your plan.</li>
+        <li>Get your risk result, safe plan, permission email and credit text.</li>
+      </ol>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- STEP 1 -->
+  <section class="card" aria-labelledby="s1">
+    <div class="step-tag"><span class="step-num">1</span> The video</div>
+    <h2 class="sec" id="s1">Paste the YouTube link</h2>
+    <p class="sub">Watch, Shorts, live and youtu.be links all work. Nothing is downloaded — the link is only read on your device.</p>
+
+    <div class="link-row">
+      <input type="url" id="ytLink" inputmode="url" autocomplete="off" spellcheck="false"
+             placeholder="https://www.youtube.com/watch?v=..." aria-label="YouTube video link">
+      <button type="button" class="btn btn-ghost" id="pasteBtn">Paste link</button>
+    </div>
+    <p class="hint">Example formats: youtube.com/watch?v=VIDEO_ID &nbsp;•&nbsp; youtu.be/VIDEO_ID &nbsp;•&nbsp; youtube.com/shorts/VIDEO_ID</p>
+    <div class="error" id="linkError" role="alert"></div>
+
+    <div class="preview" id="preview">
+      <img id="thumb" alt="Thumbnail of the video you pasted" width="480" height="270">
+      <div class="preview-body">
+        <h3 id="prevTitle">Video found</h3>
+        <p class="kv">Video ID: <b id="prevId"></b></p>
+        <p class="kv">Link: <b id="prevLink"></b></p>
+        <a class="btn btn-brand" id="openVideo" href="#" target="_blank" rel="noopener noreferrer">Open video on YouTube ↗</a>
+      </div>
+    </div>
+
+    <div class="two">
+      <div>
+        <label class="f" for="vidTitle">Video title <span class="opt">(optional, type it exactly)</span></label>
+        <input type="text" id="vidTitle" autocomplete="off" placeholder="e.g. Amazing Facts About Space">
+      </div>
+      <div>
+        <label class="f" for="vidChannel">Channel name <span class="opt">(optional)</span></label>
+        <input type="text" id="vidChannel" autocomplete="off" placeholder="e.g. Space Facts TV">
+      </div>
+    </div>
+
+    <div class="guide">
+      <h3>How to check the license on YouTube (30 seconds)</h3>
+      <ol>
+        <li>Open the video and tap <b>“…more”</b> under the title to expand the description.</li>
+        <li>Scroll to the bottom and look for the <b>License</b> line.</li>
+        <li><span class="lic-good">“Creative Commons Attribution license (reuse allowed)”</span> means you may reuse it <b>with credit</b> to the creator.</li>
+        <li><span class="lic-bad">“Standard YouTube License”</span> means the owner keeps all rights — you need their permission to reuse it.</li>
+        <li>No license line visible? Treat it as <b>standard license</b> and ask permission first.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="card" aria-labelledby="s2">
+    <div class="step-tag"><span class="step-num">2</span> Your plan</div>
+    <h2 class="sec" id="s2">Answer 6 easy questions</h2>
+    <p class="sub">Tap one option for each question. Be honest — the result is only as good as your answers.</p>
+
+    <div class="progress" aria-hidden="true"><i id="progBar"></i></div>
+    <div class="progress-label" id="progLabel">0 of 6 answered</div>
+
+    <div id="questions"></div>
+
+    <div class="error" id="qError" role="alert"></div>
+    <div style="height:16px"></div>
+    <button type="button" class="btn btn-red" id="checkBtn">Check my risk</button>
+    <p class="hint" style="text-align:center">This checks risk and gives a safe plan. It cannot remove copyright or guarantee that no claim or strike will come.</p>
+  </section>
+
+  <!-- RESULT -->
+  <section class="card" id="result" aria-live="polite">
+    <div class="step-tag"><span class="step-num">3</span> Your result</div>
+    <div class="risk-head">
+      <div class="risk-badge risk-medium" id="riskBadge">
+        <span class="cap">Risk</span>
+        <span class="lvl" id="riskLevel">—</span>
+      </div>
+      <div>
+        <h2 id="riskTitle"></h2>
+        <p id="riskSummary"></p>
+      </div>
+    </div>
+    <div class="meter" aria-hidden="true"><i id="meterDot"></i></div>
+    <div class="meter-labels"><span>Low</span><span>Medium</span><span>High</span></div>
+
+    <div class="donot" id="doNot"></div>
+
+    <div class="cols">
+      <div class="panel">
+        <h3>Why this result?</h3>
+        <ul id="reasons"></ul>
+      </div>
+      <div class="panel">
+        <h3>Your safe plan</h3>
+        <ol id="plan"></ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- GENERATORS -->
+  <div class="gen-grid">
+    <section class="card" aria-labelledby="emailH">
+      <h2 class="sec" id="emailH">Permission email</h2>
+      <p class="sub">Ask the owner politely, in writing. A “yes” in writing is your best protection — save a screenshot of the reply.</p>
+      <label class="f" for="yourName">Your name</label>
+      <input type="text" id="yourName" autocomplete="name" placeholder="e.g. Ali Khan">
+      <label class="f" for="yourChannel">Your channel name</label>
+      <input type="text" id="yourChannel" autocomplete="off" placeholder="e.g. Ali Explains">
+      <label class="f" for="purpose">How will you use it?</label>
+      <input type="text" id="purpose" autocomplete="off" placeholder="e.g. a short clip in my review video with my own commentary">
+      <div style="height:14px"></div>
+      <button type="button" class="btn btn-brand" id="genEmail" style="width:100%">Write my email</button>
+      <label class="f" for="emailOut">Your ready email</label>
+      <textarea id="emailOut" rows="11" readonly placeholder="Tap “Write my email” and your ready-to-send email will appear here."></textarea>
+      <div style="height:10px"></div>
+      <button type="button" class="btn btn-ghost" id="copyEmail" style="width:100%">Copy email</button>
+      <div class="okmsg" id="emailMsg"></div>
+    </section>
+
+    <section class="card" aria-labelledby="creditH">
+      <h2 class="sec" id="creditH">Creative Commons credit</h2>
+      <p class="sub">If the video is Creative Commons, paste this credit in your description. Credit is required — it is not optional.</p>
+      <div class="guide" style="margin-top:0">
+        <h3>Remember</h3>
+        <ol>
+          <li>Only use this credit for videos marked <b>Creative Commons (reuse allowed)</b>.</li>
+          <li>Credit does <b>not</b> make a standard-license video safe to reuse.</li>
+          <li>Keep the original title, channel name and link exactly as they are.</li>
+        </ol>
+      </div>
+      <div style="height:14px"></div>
+      <button type="button" class="btn btn-brand" id="genCredit" style="width:100%">Make my credit text</button>
+      <label class="f" for="creditOut">Your ready credit text</label>
+      <textarea id="creditOut" rows="7" readonly placeholder="Tap “Make my credit text” and your attribution will appear here."></textarea>
+      <div style="height:10px"></div>
+      <button type="button" class="btn btn-ghost" id="copyCredit" style="width:100%">Copy credit text</button>
+      <div class="okmsg" id="creditMsg"></div>
+    </section>
+  </div>
+
+  <div style="height:20px"></div>
+
+  <!-- FREE SOURCES -->
+  <section class="card" aria-labelledby="srcH">
+    <h2 class="sec" id="srcH">Safe free sources</h2>
+    <p class="sub">The safest video is the one you make yourself. These libraries give you music, clips and photos made for reuse — still check each item’s license before you use it.</p>
+    <div class="src-grid">
+      <div class="src">
+        <h3>YouTube Audio Library</h3>
+        <p>Free music and sound effects inside YouTube Studio, made for creators. Check if a track needs credit.</p>
+        <a href="https://www.youtube.com/audiolibrary" target="_blank" rel="noopener noreferrer">Open Audio Library ↗</a>
+      </div>
+      <div class="src">
+        <h3>YouTube Creative Commons search</h3>
+        <p>Search YouTube, then open <b>Filters → Creative Commons</b> to find videos you may reuse with credit.</p>
+        <a href="https://www.youtube.com/results?search_query=creative+commons&amp;sp=EgIwAQ%3D%3D" target="_blank" rel="noopener noreferrer">Search Creative Commons videos ↗</a>
+      </div>
+      <div class="src">
+        <h3>Pixabay</h3>
+        <p>Free photos, video clips, music and sound effects under the Pixabay license.</p>
+        <a href="https://pixabay.com/" target="_blank" rel="noopener noreferrer">Open Pixabay ↗</a>
+      </div>
+      <div class="src">
+        <h3>Pexels</h3>
+        <p>Free stock photos and videos for your own edits, voiceovers and Shorts.</p>
+        <a href="https://www.pexels.com/" target="_blank" rel="noopener noreferrer">Open Pexels ↗</a>
+      </div>
+      <div class="src">
+        <h3>Wikimedia Commons</h3>
+        <p>Free images, sounds and videos. Every file shows its own license — read it and give the credit it asks for.</p>
+        <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">Open Wikimedia Commons ↗</a>
+      </div>
+      <div class="src">
+        <h3>Your own camera &amp; voice</h3>
+        <p>Your face, your voice and your script are the safest plan of all. Keep your source files and project records, so you can prove the work is yours if a mistaken claim ever comes.</p>
+        <a href="#s2">Re-check my plan ↑</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHECKLIST -->
+  <section class="card" aria-labelledby="chkH">
+    <h2 class="sec" id="chkH">Before you upload — final checklist</h2>
+    <p class="sub">Run through this every time. Two minutes here can save your channel.</p>
+    <ul class="check-list" id="checkList"></ul>
+  </section>
+
+  <!-- MYTHS -->
+  <section class="card" aria-labelledby="mythH">
+    <h2 class="sec" id="mythH">Three myths that get channels in trouble</h2>
+    <p class="sub">These tricks do not remove copyright. YouTube’s Content ID can still recognise the audio and video.</p>
+    <div class="myth">
+      <div class="panel"><h3>“I changed the speed / pitch”</h3>
+        <p><b>Still not yours.</b> Speed, pitch, zoom, mirror, filters and borders do not change who owns the video.</p></div>
+      <div class="panel"><h3>“I gave credit in the description”</h3>
+        <p><b>Credit is not permission.</b> Naming the owner does not give you the right to reuse a standard-license video.</p></div>
+      <div class="panel"><h3>“No claim came, so it is safe”</h3>
+        <p><b>Claims can come later.</b> A claim, strike or reused-content rejection can arrive weeks after upload.</p></div>
+    </div>
+  </section>
+
+  <p class="disclaimer"><b>Please note:</b> This tool gives general guidance to help you plan safely. It is not legal advice, it cannot see inside YouTube’s Content ID system, and it cannot guarantee that no claim or strike will come. When in doubt, get written permission from the owner or make original content instead.</p>
+
+</main>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var answers={};
+var currentId=null, currentUrl="";
+
+/* ---------------- Questions ---------------- */
+var QUESTIONS=[
+ {key:"who", title:"1. Who made this video?", why:"Your own original work is the safest starting point.",
+  opts:[["mine","I made it"],["other","Someone else"],["unsure","Not sure"]]},
+ {key:"license", title:"2. What license does the video show?", why:"Check the License line at the bottom of the description (guide in Step 1).",
+  opts:[["cc","Creative Commons (reuse allowed)"],["standard","Standard YouTube License"],["unsure","Not sure / not shown"]]},
+ {key:"permission", title:"3. Do you have the owner’s permission?", why:"Written permission (email or message) is real protection. A verbal “ok” is hard to prove.",
+  opts:[["yes","Yes, in writing"],["waiting","Asked, waiting for reply"],["no","No permission"]]},
+ {key:"use", title:"4. What do you want to use?", why:"Reusing a whole video is very different from a short clip inside your own commentary.",
+  opts:[["whole","The whole video"],["clip","A short clip with my commentary"],["music","Music only"],["idea","Just the idea / topic"]]},
+ {key:"value", title:"5. How much of your own work will you add?", why:"Your voice, face, script and editing make a video truly yours.",
+  opts:[["lots","Lots — my voice / face / commentary"],["little","A little"],["none","None of my own"]]},
+ {key:"money", title:"6. Will your video earn money or promote a business?", why:"Monetized and commercial use needs extra care with permissions.",
+  opts:[["yes","Yes, monetized / commercial"],["no","No, not monetized"]]}
+];
+
+var qWrap=$("questions");
+QUESTIONS.forEach(function(q){
+  var div=document.createElement("div"); div.className="q"; div.id="q-"+q.key;
+  var h=document.createElement("h3"); h.textContent=q.title; div.appendChild(h);
+  var p=document.createElement("p"); p.className="why"; p.textContent=q.why; div.appendChild(p);
+  var chips=document.createElement("div"); chips.className="chips";
+  q.opts.forEach(function(o){
+    var b=document.createElement("button"); b.type="button"; b.className="chip";
+    b.textContent=o[1]; b.setAttribute("aria-pressed","false");
+    b.addEventListener("click",function(){
+      answers[q.key]=o[0];
+      var all=chips.querySelectorAll(".chip");
+      for(var i=0;i<all.length;i++){all[i].classList.remove("sel");all[i].setAttribute("aria-pressed","false");}
+      b.classList.add("sel"); b.setAttribute("aria-pressed","true");
+      div.classList.remove("missing");
+      updateProgress();
+    });
+    chips.appendChild(b);
+  });
+  div.appendChild(chips); qWrap.appendChild(div);
+});
+function updateProgress(){
+  var n=Object.keys(answers).length;
+  $("progBar").style.width=(n/QUESTIONS.length*100)+"%";
+  $("progLabel").textContent=n+" of "+QUESTIONS.length+" answered";
+}
+
+/* ---------------- Checklist ---------------- */
+var CHECKS=[
+ "I know who owns every clip, photo and song in my video.",
+ "For anything that is not mine, I have written permission or a Creative Commons license.",
+ "I saved screenshots of permissions and license pages.",
+ "Creative Commons material has full credit: title, channel and link.",
+ "My own voice, face or commentary is the main part of the video.",
+ "I did not reupload someone else’s whole video, with or without edits.",
+ "Music comes from the YouTube Audio Library or another licensed source.",
+ "I uploaded as Unlisted first and checked YouTube Studio’s copyright checks.",
+ "No claim or restriction is showing in YouTube Studio before I publish.",
+ "If a claim comes later, I have my permission proof ready to dispute honestly."
+];
+var cl=$("checkList");
+CHECKS.forEach(function(t){
+  var li=document.createElement("li");
+  li.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#047857"/><path d="M8 12.5l2.6 2.6L16 9.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var s=document.createElement("span"); s.textContent=t; li.appendChild(s); cl.appendChild(li);
+});
+
+/* ---------------- Link parsing ---------------- */
+function parseId(raw){
+  if(!raw) return null;
+  var s=String(raw).trim();
+  if(/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+  var patterns=[
+    /[?&]v=([A-Za-z0-9_-]{11})/,
+    /youtu\.be\/([A-Za-z0-9_-]{11})/,
+    /youtube\.com\/(?:shorts|live|embed|v)\/([A-Za-z0-9_-]{11})/
+  ];
+  for(var i=0;i<patterns.length;i++){
+    var m=s.match(patterns[i]);
+    if(m) return m[1];
+  }
+  return null;
+}
+function refreshPreview(){
+  var raw=$("ytLink").value;
+  var id=parseId(raw);
+  currentId=id;
+  if(id){
+    currentUrl="https://www.youtube.com/watch?v="+id;
+    $("thumb").src="https://i.ytimg.com/vi/"+id+"/hqdefault.jpg";
+    $("prevId").textContent=id;
+    $("prevLink").textContent=currentUrl;
+    $("openVideo").href=currentUrl;
+    var t=$("vidTitle").value.trim();
+    $("prevTitle").textContent=t?t:"Video found — now check its license";
+    $("preview").classList.add("show");
+    $("linkError").classList.remove("show");
+  }else{
+    currentUrl="";
+    $("preview").classList.remove("show");
+  }
+  return id;
+}
+$("ytLink").addEventListener("input",refreshPreview);
+$("vidTitle").addEventListener("input",function(){
+  if(currentId){
+    var t=$("vidTitle").value.trim();
+    $("prevTitle").textContent=t?t:"Video found — now check its license";
+  }
+});
+$("thumb").addEventListener("error",function(){
+  $("prevTitle").textContent="Link read OK — thumbnail could not load (slow connection?). You can still continue.";
+});
+$("pasteBtn").addEventListener("click",function(){
+  function fail(){
+    var e=$("linkError");
+    e.textContent="Paste did not work here. Long-press (or right-click) the link box above and choose Paste.";
+    e.classList.add("show"); $("ytLink").focus();
+  }
+  try{
+    if(navigator.clipboard&&navigator.clipboard.readText){
+      navigator.clipboard.readText().then(function(t){
+        if(t){$("ytLink").value=t.trim();refreshPreview();}
+        else fail();
+      }).catch(fail);
+    }else fail();
+  }catch(err){fail();}
+});
+
+/* ---------------- Risk engine ---------------- */
+function evaluate(a){
+  var score=10, reasons=[], plan=[];
+  var mine=a.who==="mine", other=a.who==="other";
+  var cc=a.license==="cc", standard=a.license==="standard";
+  var perm=a.permission==="yes", waiting=a.permission==="waiting";
+
+  if(mine){score-=25;reasons.push("You made the video yourself — original work is the safest base.");}
+  if(other){score+=32;reasons.push("The video belongs to someone else, so their rights apply.");}
+  if(a.who==="unsure"){score+=22;reasons.push("You are not sure who owns it — unknown ownership is a real risk.");}
+
+  if(cc){score-=22;reasons.push("It is marked Creative Commons (reuse allowed), so reuse with credit is permitted.");}
+  if(standard){score+=28;reasons.push("Standard YouTube License means the owner keeps all rights.");}
+  if(a.license==="unsure"){score+=14;reasons.push("The license is unknown — treat it as standard license until you confirm.");}
+
+  if(!mine){
+    if(perm){score-=34;reasons.push("You have written permission from the owner — strong protection.");}
+    if(waiting){score+=18;reasons.push("You asked but have no reply yet. No reply means no permission.");}
+    if(a.permission==="no"){score+=24;reasons.push("You do not have the owner’s permission.");}
+  }
+
+  if(a.use==="whole"){score+=34;reasons.push("Using the whole video is reuploading, even with edits, filters or borders.");}
+  if(a.use==="clip"){score+=6;reasons.push("A short clip inside your own commentary is far safer than a reupload, but still needs a legal basis.");}
+  if(a.use==="music"){score+=26;reasons.push("Music is claimed by Content ID very often, even a few seconds of it.");}
+  if(a.use==="idea"){score-=26;reasons.push("Using only the idea or topic, with your own script and visuals, is the safest path.");}
+
+  if(a.value==="lots"){score-=14;reasons.push("You are adding lots of your own voice, face or commentary — that makes it your work.");}
+  if(a.value==="little"){score+=10;reasons.push("Adding only a little of your own work may look like reused content to YouTube.");}
+  if(a.value==="none"){score+=24;reasons.push("Adding nothing of your own is exactly what reused-content rules target.");}
+
+  if(a.money==="yes"){score+=9;reasons.push("Monetized or commercial use raises the stakes — permissions must clearly allow it.");}
+  else{reasons.push("Non-commercial use lowers the stakes a little, but copyright still applies.");}
+
+  /* Hard rules */
+  var doNot="";
+  if(other&&a.use==="whole"&&!perm&&!cc){
+    score=Math.max(score,92);
+    doNot="Do not upload this. Reuploading someone else’s whole video without permission is the fastest way to get a claim, a strike, or a reused-content rejection — editing, zooming, mirroring or changing the speed will not protect you.";
+  }else if(waiting&&!mine&&!cc){
+    doNot="Wait for the owner’s reply before uploading. “I asked” is not permission — only a clear written “yes” protects you.";
+  }else if(a.use==="music"&&!perm&&!cc&&!mine){
+    doNot="Do not use that music as-is. Pick a track from the YouTube Audio Library instead — it is free and made for creators.";
+  }
+
+  if(mine&&a.use!=="music") score=Math.min(score,18);
+  if(a.use==="idea"&&a.value==="lots") score=Math.min(score,16);
+  score=Math.max(2,Math.min(98,score));
+
+  var level=score<32?"Low":(score<62?"Medium":"High");
+
+  /* Safe plan */
+  if(doNot&&level==="High") plan.push("Stop this upload plan. Choose one of the safe options below instead.");
+  if(!mine&&!cc&&!perm) plan.push("Get written permission first — use the permission email generator below, and wait for a clear “yes”.");
+  if(waiting) plan.push("Do not upload while waiting. If there is no reply in a few days, treat it as a “no” and make your own version.");
+  if(cc) plan.push("Add full Creative Commons credit (title, channel, link) in your description — use the credit generator below.");
+  if(a.use==="whole"&&!mine) plan.push("Never reupload the whole video. Make your own video on the same topic, or use a short clip inside real commentary with permission.");
+  if(a.use==="clip") plan.push("Keep the clip short, talk over it with your own analysis, and make your commentary the main value of the video.");
+  if(a.use==="music") plan.push("Replace the music with a YouTube Audio Library track, and note whether that track needs credit.");
+  if(a.use==="idea") plan.push("Write your own script, film or build your own visuals, and use free sources below for any music or clips.");
+  if(a.value!=="lots") plan.push("Add much more of yourself: your voice, your face, your examples, your editing. Original value is what YouTube rewards.");
+  if(perm) plan.push("Save screenshots of the permission (with dates) so you can dispute honestly if a claim ever comes.");
+  if(a.money==="yes"&&!mine) plan.push("Make sure any permission clearly allows monetized / commercial use, not just personal use.");
+  plan.push("Upload as Unlisted first, wait for YouTube Studio’s copyright checks, and publish only if no claim or restriction appears.");
+  plan.push("Keep proof together: permission screenshots, license links and credit text, saved outside YouTube too.");
+
+  var title,summary;
+  if(level==="Low"){
+    title="Low risk — this plan looks safe";
+    summary="Based on your answers, this is a low-risk plan. Follow the safe plan below, keep your proof saved, and still run YouTube Studio’s checks before publishing — no tool can promise zero claims.";
+  }else if(level==="Medium"){
+    title="Medium risk — fix a few things first";
+    summary="This could work, but some parts of your plan are risky. Work through the safe plan below before you upload, especially permission, credit and adding more of your own work.";
+  }else{
+    title="High risk — do not upload like this";
+    summary="Based on your answers, this plan has a high chance of a copyright claim, a strike, or a reused-content problem. Change the plan using the safe steps below — your channel is worth more than one video.";
+  }
+  return {score:score,level:level,title:title,summary:summary,reasons:reasons,plan:plan,doNot:doNot};
+}
+
+$("checkBtn").addEventListener("click",function(){
+  var btn=$("checkBtn"), qErr=$("qError"), lErr=$("linkError");
+  qErr.classList.remove("show"); lErr.classList.remove("show");
+
+  var raw=$("ytLink").value.trim();
+  var id=refreshPreview();
+  if(raw&&!id){
+    lErr.textContent="That link does not look like a YouTube video link. Please paste a full link like https://www.youtube.com/watch?v=VIDEO_ID or https://youtu.be/VIDEO_ID — or clear the box and answer the questions only.";
+    lErr.classList.add("show");
+    $("ytLink").focus(); $("ytLink").scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
+  var missing=QUESTIONS.filter(function(q){return !answers[q.key];});
+  if(missing.length){
+    missing.forEach(function(q){$("q-"+q.key).classList.add("missing");});
+    qErr.textContent="Please answer "+(missing.length===1?"the highlighted question":"the "+missing.length+" highlighted questions")+" above, then tap “Check my risk” again.";
+    qErr.classList.add("show");
+    $("q-"+missing[0].key).scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
+
+  btn.disabled=true;
+  btn.innerHTML='<span class="spin"></span> Checking your plan…';
+  setTimeout(function(){
+    var r=evaluate(answers);
+    var badge=$("riskBadge");
+    badge.className="risk-badge risk-"+r.level.toLowerCase();
+    $("riskLevel").textContent=r.level;
+    $("riskTitle").textContent=r.title;
+    $("riskSummary").textContent=r.summary;
+    var dn=$("doNot");
+    if(r.doNot){dn.innerHTML="<b>⚠ Important:</b> ";dn.appendChild(document.createTextNode(r.doNot));dn.classList.add("show");}
+    else{dn.classList.remove("show");dn.textContent="";}
+    function fill(id,items){
+      var ul=$(id); ul.innerHTML="";
+      items.forEach(function(t){var li=document.createElement("li");li.textContent=t;ul.appendChild(li);});
+    }
+    fill("reasons",r.reasons); fill("plan",r.plan);
+    $("result").classList.add("show");
+    $("meterDot").style.left="2%";
+    requestAnimationFrame(function(){
+      setTimeout(function(){$("meterDot").style.left=r.score+"%";},40);
+    });
+    btn.disabled=false; btn.textContent="Check my risk again";
+    $("result").scrollIntoView({behavior:"smooth",block:"start"});
+  },650);
+});
+
+/* ---------------- Generators ---------------- */
+function videoRef(){
+  var title=$("vidTitle").value.trim();
+  var channel=$("vidChannel").value.trim();
+  var link=currentUrl||$("ytLink").value.trim();
+  return {title:title,channel:channel,link:link};
+}
+$("genEmail").addEventListener("click",function(){
+  refreshPreview();
+  var v=videoRef();
+  var name=$("yourName").value.trim()||"[Your name]";
+  var chan=$("yourChannel").value.trim()||"[Your channel name]";
+  var purpose=$("purpose").value.trim()||"a short clip in my own video, with my own commentary";
+  var titlePart=v.title?('"'+v.title+'"'):"your video";
+  var linkPart=v.link?("\nVideo link: "+v.link):"";
+  var greet=v.channel?("Hello "+v.channel+" team,"):"Hello,";
+  $("emailOut").value=
+    "Subject: Permission request to use "+titlePart+" in my video\n\n"+
+    greet+"\n\n"+
+    "My name is "+name+", and I run the YouTube channel "+chan+".\n\n"+
+    "I really liked "+titlePart+" and I would like your permission to use "+purpose+"."+linkPart+"\n\n"+
+    "I will give you full credit in my video description, with your channel name and a link to your original video. "+
+    "Please let me know if this is allowed, and if you have any conditions (for example, credit wording, clip length, or monetization).\n\n"+
+    "If you prefer that I do not use it, I completely understand and I will not use it.\n\n"+
+    "Thank you for your time and for the great content.\n\n"+
+    "Best regards,\n"+name+"\nChannel: "+chan;
+  showMsg("emailMsg","Your email is ready. Copy it and send it to the channel owner — then wait for a clear “yes” before uploading.");
+});
+$("genCredit").addEventListener("click",function(){
+  refreshPreview();
+  var v=videoRef();
+  var title=v.title||"[Video title]";
+  var channel=v.channel||"[Channel name]";
+  var link=v.link||"[Video link]";
+  $("creditOut").value=
+    "Credit: \""+title+"\" by "+channel+"\n"+
+    "Source: "+link+"\n"+
+    "Licensed under the Creative Commons Attribution license (reuse allowed): https://creativecommons.org/licenses/by/4.0/\n"+
+    "Changes were made: trimmed and used with my own commentary. [Edit this line to describe your changes, or delete it if you made none.]";
+  showMsg("creditMsg","Your credit text is ready. Paste it in your video description. Only use it for Creative Commons videos.");
+});
+function showMsg(id,text){
+  var m=$(id); m.textContent=text; m.classList.add("show");
+}
+function copyFrom(textareaId,msgId,label){
+  var ta=$(textareaId);
+  if(!ta.value.trim()){
+    showMsg(msgId,"Nothing to copy yet — generate the "+label+" first, then tap Copy.");
+    return;
+  }
+  function done(){showMsg(msgId,"Copied! You can now paste it where you need it.");}
+  function fallback(){
+    ta.focus(); ta.select();
+    try{
+      if(document.execCommand&&document.execCommand("copy")){done();return;}
+    }catch(e){}
+    showMsg(msgId,"The text is selected. Press Ctrl+C (or long-press and tap Copy) to copy it.");
+  }
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(ta.value).then(done).catch(fallback);
+    }else fallback();
+  }catch(e){fallback();}
+}
+$("copyEmail").addEventListener("click",function(){copyFrom("emailOut","emailMsg","email");});
+$("copyCredit").addEventListener("click",function(){copyFrom("creditOut","creditMsg","credit text");});
+})();
+</script>
+</body>
+</html>
